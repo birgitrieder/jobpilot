@@ -15,10 +15,11 @@ export default function AuthScreen() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [mode, setMode] = useState<'signIn' | 'signUp'>('signIn');
+  const [errorVisible, setErrorVisible] = useState(false);
 
   async function handleSubmit() {
     if (!email || !password) {
-      Alert.alert('Missing info', 'Please enter both email and password.');
+      setErrorVisible(true);
       return;
     }
     setLoading(true);
@@ -27,9 +28,9 @@ export default function AuthScreen() {
         ? await supabase.auth.signInWithPassword({ email, password })
         : await supabase.auth.signUp({ email, password });
     setLoading(false);
-    if (error) {
-      Alert.alert('Error', error.message);
-    } else if (mode === 'signUp') {
+    setErrorVisible(error ? true : false);
+    
+    if (mode === 'signUp') {
       Alert.alert(
         'Check your email',
         'Confirm your address if email confirmation is enabled, then sign in.'
@@ -72,7 +73,10 @@ export default function AuthScreen() {
       </TouchableOpacity>
 
       <TouchableOpacity
-        onPress={() => setMode(mode === 'signIn' ? 'signUp' : 'signIn')}
+        onPress={() => {
+          setMode(mode === 'signIn' ? 'signUp' : 'signIn');
+          setErrorVisible(false);
+        }}
       >
         <Text style={styles.link}>
           {mode === 'signIn'
@@ -80,6 +84,11 @@ export default function AuthScreen() {
             : 'Already have an account? Sign in'}
         </Text>
       </TouchableOpacity>
+
+      <Text style={styles.errorText}>
+        {errorVisible && 'Invalid email or password. Please try again.'}
+      </Text>
+
     </View>
   );
 }
@@ -105,4 +114,5 @@ const styles = StyleSheet.create({
   },
   buttonText: { color: '#fff', fontSize: 16, fontWeight: '600' },
   link: { textAlign: 'center', color: '#2563eb', marginTop: 16 },
+  errorText: { color: '#dc2626', textAlign: 'center', marginTop: 16 },
 });
